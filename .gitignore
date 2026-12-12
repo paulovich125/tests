@@ -1,0 +1,15 @@
+# build output
+target/
+
+# IDE
+.idea/
+*.iml
+
+# OS
+.DS_Store
+
+# course materials and tools, kept outside the deliverable
+source/
+
+# personal guide (not part of the deliverable)
+guide.html
