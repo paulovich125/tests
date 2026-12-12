@@ -15,9 +15,21 @@ public class AdminDashboardPage extends FactoryPage {
     })
     private WebElement firstRoom;
 
+    @FindBys({
+            @FindBy(tagName = "nav"),
+            @FindBy(className = "btn-outline-danger")
+    })
+    private WebElement logoutButton;
+
     public boolean isRoomsListDisplayed() {
         Waiters.waitForElementVisible(getDriver(), Duration.ofSeconds(5), firstRoom);
         return firstRoom.isDisplayed();
+    }
+
+    public FrontPage logout() {
+        Waiters.waitForElementVisible(getDriver(), Duration.ofSeconds(5), logoutButton);
+        logoutButton.click();
+        return new FrontPage();
     }
 
 }
