@@ -7,6 +7,7 @@ import org.testng.annotations.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
+import java.util.InputMismatchException;
 
 // Values are from the domain testing table (lab6/domain-testing.md).
 public class LineSegmentSolverTest {
@@ -96,5 +97,54 @@ public class LineSegmentSolverTest {
         Assert.assertTrue(output.toString().contains("one common point"));
         Assert.assertTrue(output.toString().contains("Perpendicularity is not defined"));
         Assert.assertFalse(output.toString().contains("null"));
+    }
+
+    @DataProvider(name = "invalidCoordinates")
+    public Object[][] invalidCoordinates() {
+        return new Object[][] {
+                {"1.5 1 1 1"},          // fractional x1
+                {"1 -1.5 1 1"},         // fractional y1
+                {"1 1 6.0 4"},          // fractional notation in x2
+                {"1 1 6 4.5"},          // fractional y2
+                {"2147483648 0 0 0"},   // above Integer.MAX_VALUE
+                {"0 0 -2147483649 0"},  // below Integer.MIN_VALUE
+        };
+    }
+
+    @Test(dataProvider = "invalidCoordinates")
+    public void testMainRejectsInvalidCoordinates(String input) {
+        var originalIn = System.in;
+        var originalOut = System.out;
+        try {
+            System.setIn(new ByteArrayInputStream(input.getBytes()));
+            System.setOut(new PrintStream(new ByteArrayOutputStream()));
+            try {
+                Main.main(new String[0]);
+                Assert.fail("Expected invalid input to be rejected: " + input);
+            } catch (InputMismatchException expected) {
+                // Scanner rejects non-integers and numbers outside the int range.
+            }
+        } finally {
+            System.setIn(originalIn);
+            System.setOut(originalOut);
+        }
+    }
+
+    @Test
+    public void testMainAcceptsIntegerBoundaries() {
+        var originalIn = System.in;
+        var originalOut = System.out;
+        var output = new ByteArrayOutputStream();
+        try {
+            System.setIn(new ByteArrayInputStream("-2147483648 0 2147483647 0".getBytes()));
+            System.setOut(new PrintStream(output));
+            Main.main(new String[0]);
+        } finally {
+            System.setIn(originalIn);
+            System.setOut(originalOut);
+        }
+        Assert.assertTrue(output.toString().contains("one common point"));
+        Assert.assertTrue(output.toString().contains("inside the segment"));
+        Assert.assertTrue(output.toString().contains("not perpendicular"));
     }
 }

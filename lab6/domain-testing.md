@@ -18,6 +18,23 @@ The line and a segment with different ends are perpendicular when 5·dx + 3·dy 
 | No crossing | -1 -1 2 0 | No common points |
 | Point on the line | 1 1 1 1 | One common point; perpendicularity undefined |
 | Point off the line | 0 0 0 0 | No common points |
+| Integer boundaries | -2147483648 0 2147483647 0 | One point inside the segment, not perpendicular |
+
+Coordinates entered through `Main` must be 32-bit integers. Negative input
+cases are tested at the console input boundary, rather than passed to the
+geometry methods:
+
+| Invalid input class | x1 y1 x2 y2 | Expected result |
+|---|---|---|
+| Fractional x1 | 1.5 1 1 1 | Input rejected |
+| Negative fractional y1 | 1 -1.5 1 1 | Input rejected |
+| Decimal notation in x2 | 1 1 6.0 4 | Input rejected, even though its numerical value is whole |
+| Fractional y2 | 1 1 6 4.5 | Input rejected |
+| Above the maximum integer | 2147483648 0 0 0 | Input rejected |
+| Below the minimum integer | 0 0 -2147483649 0 | Input rejected |
+
+Currently rejection means that `Scanner.nextInt()` throws
+`InputMismatchException`; the program does not display a custom error message.
 
 Values for the parameterized `LineSegmentSolverTest`:
 
