@@ -1,5 +1,6 @@
 package lab6;
 
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class Main {
@@ -8,12 +9,40 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
 
         System.out.println("The line: -3x + 5y - 2 = 0");
+
+        int x1, y1, x2, y2;
+
         System.out.print("Enter the first end of the segment (x1 y1): ");
-        int x1 = scanner.nextInt();
-        int y1 = scanner.nextInt();
+
+        try {
+            x1 = scanner.nextInt();
+        } catch (InputMismatchException e) {
+            System.out.println("x1 number is not integer");
+            return;
+        }
+
+        try {
+            y1 = scanner.nextInt();
+        } catch (InputMismatchException e) {
+            System.out.println("y1 number is not integer");
+            return;
+        }
+
         System.out.print("Enter the second end of the segment (x2 y2): ");
-        int x2 = scanner.nextInt();
-        int y2 = scanner.nextInt();
+
+        try {
+            x2 = scanner.nextInt();
+        } catch (InputMismatchException e) {
+            System.out.println("x1 number is not integer");
+            return;
+        }
+
+        try {
+            y2 = scanner.nextInt();
+        } catch (InputMismatchException e) {
+            System.out.println("y1 number is not integer");
+            return;
+        }
 
         Segment segment = new Segment(new Point(x1, y1), new Point(x2, y2));
         Line line = LineSegmentSolver.LINE;
