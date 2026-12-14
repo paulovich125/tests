@@ -1,5 +1,5 @@
 Feature: Admin panel logout
-  Smoke check that the administrator can log out
+  Check that the administrator can log out
   and is returned to the front page
 
   Scenario: Logout from the admin panel
