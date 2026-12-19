@@ -6,6 +6,7 @@ import org.openqa.selenium.support.FindBy;
 
 import java.time.Duration;
 
+import static lab7.framework.urls.ImmotionPageURLs.ADMIN_LOGIN_PAGE_PATH;
 import static lab7.framework.urls.ImmotionPageURLs.ADMIN_URL;
 
 public class AdminLoginPage extends FactoryPage {
@@ -27,12 +28,20 @@ public class AdminLoginPage extends FactoryPage {
         return this;
     }
 
+    public boolean isLoginFormDisplayed() {
+        Waiters.waitForPath(getDriver(), Duration.ofSeconds(15), ADMIN_LOGIN_PAGE_PATH);
+        Waiters.waitForElementVisible(getDriver(), Duration.ofSeconds(15), usernameInput);
+        return usernameInput.isDisplayed() && passwordInput.isDisplayed() && loginButton.isDisplayed();
+    }
+
     public AdminLoginPage enterUsername(String username) {
+        Waiters.waitForElementVisible(getDriver(), Duration.ofSeconds(15), usernameInput);
         usernameInput.sendKeys(username);
         return this;
     }
 
     public AdminLoginPage enterPassword(String password) {
+        Waiters.waitForElementVisible(getDriver(), Duration.ofSeconds(15), passwordInput);
         passwordInput.sendKeys(password);
         return this;
     }
@@ -40,14 +49,14 @@ public class AdminLoginPage extends FactoryPage {
     public AdminDashboardPage loginAs(String username, String password) {
         enterUsername(username);
         enterPassword(password);
-        loginButton.click();
+        Waiters.waitForElementClickable(getDriver(), Duration.ofSeconds(15), loginButton).click();
         return new AdminDashboardPage();
     }
 
     public AdminLoginPage loginWithWrongCredentials(String username, String password) {
         enterUsername(username);
         enterPassword(password);
-        loginButton.click();
+        Waiters.waitForElementClickable(getDriver(), Duration.ofSeconds(15), loginButton).click();
         return this;
     }
 
