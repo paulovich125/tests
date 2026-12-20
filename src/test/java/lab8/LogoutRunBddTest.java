@@ -7,5 +7,5 @@ import io.cucumber.testng.CucumberOptions;
         features = {"lab8/features/logout.feature"},
         glue = {"lab8"}
 )
-public class RunBddTest extends AbstractTestNGCucumberTests {
+public class LogoutRunBddTest extends AbstractTestNGCucumberTests {
 }
