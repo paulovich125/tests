@@ -59,18 +59,20 @@ public class Main {
 
     private static Integer readInt(Scanner scanner, String name) {
         String token = scanner.next();
-        BigInteger value;
-        try {
-            value = new BigInteger(token);
-        } catch (NumberFormatException e) {
+        if (token.matches("[+-]?\\d+")) {
+            BigInteger value = new BigInteger(token);
+            if (value.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0
+                    || value.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0) {
+                System.out.println(name + " number is out of range");
+                return null;
+            }
+            return value.intValue();
+        }
+        if (token.matches("[+-]?((\\d+\\.\\d*)|(\\.\\d+)|(\\d+[eE][+-]?\\d+))")) {
             System.out.println(name + " number is not integer");
             return null;
         }
-        if (value.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0
-                || value.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0) {
-            System.out.println(name + " number is out of range");
-            return null;
-        }
-        return value.intValue();
+        System.out.println(name + " number contains invalid characters");
+        return null;
     }
 }

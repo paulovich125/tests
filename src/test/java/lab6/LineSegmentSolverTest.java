@@ -107,6 +107,10 @@ public class LineSegmentSolverTest {
                 {"1 1 6 4.5", "y2 number is not integer"},          // fractional y2
                 {"2147483648 0 0 0", "x1 number is out of range"},   // integer above Integer.MAX_VALUE
                 {"0 0 -2147483649 0", "x2 number is out of range"},  // integer below Integer.MIN_VALUE
+                {"! 0 0 0", "x1 number contains invalid characters"},       // special symbol in x1
+                {"1 1 abc 4", "x2 number contains invalid characters"},     // letters in x2
+                {"1 1 6 @#$", "y2 number contains invalid characters"},     // special symbols in y2
+                {"1 12a 1 1", "y1 number contains invalid characters"},     // digits mixed with a letter in y1
         };
     }
 
@@ -119,7 +123,7 @@ public class LineSegmentSolverTest {
             System.setIn(new ByteArrayInputStream(input.getBytes()));
             System.setOut(new PrintStream(output));
             // Main validates the input itself: it reports the bad coordinate
-            // ("not integer" vs "out of range") and stops.
+            // ("not integer" vs "out of range" vs "invalid characters") and stops.
             Main.main(new String[0]);
         } finally {
             System.setIn(originalIn);
