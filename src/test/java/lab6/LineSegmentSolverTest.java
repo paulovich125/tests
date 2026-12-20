@@ -7,7 +7,6 @@ import org.testng.annotations.Test;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
-import java.util.InputMismatchException;
 
 // Values are from the domain testing table (lab6/domain-testing.md).
 public class LineSegmentSolverTest {
@@ -102,32 +101,35 @@ public class LineSegmentSolverTest {
     @DataProvider(name = "invalidCoordinates")
     public Object[][] invalidCoordinates() {
         return new Object[][] {
-                {"1.5 1 1 1"},          // fractional x1
-                {"1 -1.5 1 1"},         // fractional y1
-                {"1 1 6.0 4"},          // fractional notation in x2
-                {"1 1 6 4.5"},          // fractional y2
-                {"2147483648 0 0 0"},   // above Integer.MAX_VALUE
-                {"0 0 -2147483649 0"},  // below Integer.MIN_VALUE
+                {"1.5 1 1 1", "x1 number is not integer"},          // fractional x1
+                {"1 -1.5 1 1", "y1 number is not integer"},         // fractional y1
+                {"1 1 6.0 4", "x2 number is not integer"},          // fractional notation in x2
+                {"1 1 6 4.5", "y2 number is not integer"},          // fractional y2
+                {"2147483648 0 0 0", "x1 number is out of range"},   // integer above Integer.MAX_VALUE
+                {"0 0 -2147483649 0", "x2 number is out of range"},  // integer below Integer.MIN_VALUE
         };
     }
 
     @Test(dataProvider = "invalidCoordinates")
-    public void testMainRejectsInvalidCoordinates(String input) {
+    public void testMainRejectsInvalidCoordinates(String input, String expectedMessage) {
         var originalIn = System.in;
         var originalOut = System.out;
+        var output = new ByteArrayOutputStream();
         try {
             System.setIn(new ByteArrayInputStream(input.getBytes()));
-            System.setOut(new PrintStream(new ByteArrayOutputStream()));
-            try {
-                Main.main(new String[0]);
-                Assert.fail("Expected invalid input to be rejected: " + input);
-            } catch (InputMismatchException expected) {
-                // Scanner rejects non-integers and numbers outside the int range.
-            }
+            System.setOut(new PrintStream(output));
+            // Main validates the input itself: it reports the bad coordinate
+            // ("not integer" vs "out of range") and stops.
+            Main.main(new String[0]);
         } finally {
             System.setIn(originalIn);
             System.setOut(originalOut);
         }
+        Assert.assertTrue(output.toString().contains(expectedMessage),
+                "Expected output for input " + input + " to contain \"" + expectedMessage
+                        + "\", but was: " + output);
+        Assert.assertFalse(output.toString().contains("common point"),
+                "Invalid input must not produce a result: " + input);
     }
 
     @Test

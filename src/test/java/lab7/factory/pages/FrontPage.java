@@ -42,9 +42,27 @@ public class FrontPage extends FactoryPage {
 
     public void clickPrivacyPolicyLink() {
         JavascriptExecutor js = (JavascriptExecutor) getDriver();
-        js.executeScript("window.scrollTo(0, document.body.scrollHeight)");
+        scrollToBottomGradually(js);
         Waiters.waitForElementVisible(getDriver(), TIMEOUT, privacyPolicyLink);
-        js.executeScript("arguments[0].scrollIntoView({block: 'center', behavior: 'instant'})", privacyPolicyLink);
+        js.executeScript("arguments[0].scrollIntoView({block: 'center', behavior: 'smooth'})", privacyPolicyLink);
+        pause(Duration.ofSeconds(1));
         Waiters.waitForElementClickable(getDriver(), TIMEOUT, privacyPolicyLink).click();
+    }
+
+    private void scrollToBottomGradually(JavascriptExecutor js) {
+        long pageHeight = ((Number) js.executeScript("return document.body.scrollHeight")).longValue();
+        long viewportHeight = ((Number) js.executeScript("return window.innerHeight")).longValue();
+        for (long y = 0; y + viewportHeight < pageHeight; y += 600) {
+            js.executeScript("window.scrollTo(0, arguments[0])", y + 600);
+            pause(Duration.ofMillis(100));
+        }
+    }
+
+    private void pause(Duration duration) {
+        try {
+            Thread.sleep(duration.toMillis());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

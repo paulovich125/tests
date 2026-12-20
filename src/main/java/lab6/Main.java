@@ -1,6 +1,6 @@
 package lab6;
 
-import java.util.InputMismatchException;
+import java.math.BigInteger;
 import java.util.Scanner;
 
 public class Main {
@@ -10,37 +10,25 @@ public class Main {
 
         System.out.println("The line: -3x + 5y - 2 = 0");
 
-        int x1, y1, x2, y2;
-
         System.out.print("Enter the first end of the segment (x1 y1): ");
 
-        try {
-            x1 = scanner.nextInt();
-        } catch (InputMismatchException e) {
-            System.out.println("x1 number is not integer");
+        Integer x1 = readInt(scanner, "x1");
+        if (x1 == null) {
             return;
         }
-
-        try {
-            y1 = scanner.nextInt();
-        } catch (InputMismatchException e) {
-            System.out.println("y1 number is not integer");
+        Integer y1 = readInt(scanner, "y1");
+        if (y1 == null) {
             return;
         }
 
         System.out.print("Enter the second end of the segment (x2 y2): ");
 
-        try {
-            x2 = scanner.nextInt();
-        } catch (InputMismatchException e) {
-            System.out.println("x1 number is not integer");
+        Integer x2 = readInt(scanner, "x2");
+        if (x2 == null) {
             return;
         }
-
-        try {
-            y2 = scanner.nextInt();
-        } catch (InputMismatchException e) {
-            System.out.println("y1 number is not integer");
+        Integer y2 = readInt(scanner, "y2");
+        if (y2 == null) {
             return;
         }
 
@@ -67,5 +55,22 @@ public class Main {
         } else {
             System.out.println("The segment " + segment + " has no common points with the line.");
         }
+    }
+
+    private static Integer readInt(Scanner scanner, String name) {
+        String token = scanner.next();
+        BigInteger value;
+        try {
+            value = new BigInteger(token);
+        } catch (NumberFormatException e) {
+            System.out.println(name + " number is not integer");
+            return null;
+        }
+        if (value.compareTo(BigInteger.valueOf(Integer.MAX_VALUE)) > 0
+                || value.compareTo(BigInteger.valueOf(Integer.MIN_VALUE)) < 0) {
+            System.out.println(name + " number is out of range");
+            return null;
+        }
+        return value.intValue();
     }
 }
